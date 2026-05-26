@@ -1,5 +1,5 @@
 // File: PrettyPrintXml.js
-// Date: 2024-02-15
+// Date: 2026-05-26
 // Author: Gunnar Lidén
 
 // Reference:
@@ -9,6 +9,8 @@
 // =============
 //
 // Class that creates a pretty print (formatted) string of an XML object
+
+// TODO Does not work for single nodes without child nodes
 class PrettyPrintXml
 {
     // Creates the instance of the class

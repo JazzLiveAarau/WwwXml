@@ -1,5 +1,5 @@
 // File: JazzGuestsXml.js
-// Date: 2025-04-10
+// Date: 2026-12-27
 // Author: Gunnar Lidén
 
 // File content
@@ -824,6 +824,87 @@ class JazzGuestsXml
 
     } // getRecordNumberForRegistrationNumber
 
+    // Delete all guest records from the XML object
+    deleteAllGuestRecords()
+    {
+        var guest_rec_nodes = this.getXmlObject().getElementsByTagName(this.m_tags.getGuest());
+
+        for (var i_record_number = guest_rec_nodes.length; i_record_number >= 1; i_record_number--)
+        {
+            var guest_rec_node = guest_rec_nodes[i_record_number-1];
+
+            guest_rec_node.parentNode.removeChild(guest_rec_node);
+        }
+
+    } // deleteAllGuestRecords
+
+    // Get an array of JazzGuest records with the file type IMG that can be published
+    getJazzGuestArrayFromRegNumberList(i_reg_number_list)
+    {
+        var jazz_guest_record_array = [];
+
+        if (!i_reg_number_list || i_reg_number_list.length == 0)
+        {
+            alert("JazzGuestsXml.getJazzGuestArrayFromRegNumberList failed: empty registration number list");
+
+            return jazz_guest_record_array;
+        }
+    
+        var index_out = -1;
+    
+        var n_records = this.getNumberOfGuestRecords();
+    
+        for (var record_number=1; record_number <= n_records; record_number++)
+        {
+            var registration_number =  this.getGuestRegNumber(record_number);
+
+            // console.log("Checking registration number: " + registration_number);
+
+            if (!this.regNumberIsInList(registration_number, i_reg_number_list))
+            {
+                // console.log("Registration number not in list: " + registration_number);
+                continue;
+            }
+            else
+            {
+                // console.log("Registration number in list: " + registration_number);
+
+                var jazz_guest_record = new JazzGuest();
+
+                jazz_guest_record.setJazzGuestRecord(this, record_number);
+
+                index_out = index_out + 1;
+
+                jazz_guest_record_array[index_out] = jazz_guest_record;
+            }
+           
+        } // record_number
+    
+        if (index_out == -1)
+        {
+            alert("JazzGuestsXml.getJazzGuestArrayFromRegNumberList failed");
+    
+            return null;
+        }
+
+        return jazz_guest_record_array;
+    
+    } // getJazzGuestArrayFromRegNumberList
+
+    // Return true if the registration number is in the list, false otherwise
+    regNumberIsInList(i_reg_number, i_reg_number_list)
+    {
+        for (var index_list = 0; index_list < i_reg_number_list.length; index_list++)
+        {
+            if (i_reg_number == i_reg_number_list[index_list])
+            {
+                return true;
+            }
+        }
+
+        return false;
+    } // regNumberIsInList
+
     ///////////////////////////////////////////////////////////////////////////
     ///////////////////////// End Member Utility Functions ////////////////////
     ///////////////////////////////////////////////////////////////////////////
@@ -874,7 +955,7 @@ class JazzGuestsXml
 
     ///////////////////////////////////////////////////////////////////////////
     ///////////////////////// Start Number Guest Items  ///////////////////////
-    //////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////
 
     // Returns the number of guest records
     getNumberOfGuestRecords()

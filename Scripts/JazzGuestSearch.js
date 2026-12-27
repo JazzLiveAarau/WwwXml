@@ -1,5 +1,5 @@
 // File: JazzGuestSearch.js
-// Date: 2023-12-06
+// Date: 2026-12-26
 // Author: Gunnar Lidén
 
 // File content
@@ -161,35 +161,43 @@ class JazzGuestSearch
     {
         this.m_result_list.init();
 
-        this.executeNoInit(i_search_str);
+        return this.executeNoInit(i_search_str); // 20261223 return was misssing
 
     } // execute
 
-    // Executes the search and returns a list of found photos (photo data objects)
+     // Executes the search and returns a list of guest record numbers
+     // 1. Search and get record numbers. 
+     //    Call of JazzGuestSearch.getRecordNumberArray
+    executeRegNumber(i_search_str)
+    {
+        return this.getRecordNumberArray(i_search_str); 
+        
+    } // executeRegNumber
+
+    // Executes the search and returns an array of guest record numbers
     // 1. Chack the search string. Call UtilSearch.checkSearchString 
     // 2. Set the search string and the array of search words. Call of setSearchStringAndArray
     // 3. Check that XML object is created
-    // 4. Loop for all concert seasons. Call of getNumberOfSeasonPrograms
-    executeNoInit(i_search_str)
-    {
+    // 4. Loop for all guest records
+    getRecordNumberArray(i_search_str)
+    {	
+		var result_guest_numbers = [];
 
         if (!UtilSearch.checkSearchString(i_search_str))
         {
-            return this.m_result_list;
+            return result_guest_numbers;
         }
 
         this.setSearchStringAndArray(i_search_str);
 
         if (null == this.m_jazz_guests_obj)
         {
-            alert("JazzGuestSearch.execute Jazz Guests XML object is null");
+            alert("JazzGuestSearch.getRecordNumberArray Jazz Guests XML object is null");
 
-            return this.m_result_list;
+            return result_guest_numbers;
         }
 
         var n_guest_records = this.m_jazz_guests_obj.getNumberOfGuestRecords();
-
-        var result_guest_numbers = [];
 
         var n_records_found = 0;
 
@@ -293,6 +301,21 @@ class JazzGuestSearch
             } // b_publish
 
         } // guest_record
+
+        var n_guest_images = result_guest_numbers.length;
+		
+		return result_guest_numbers;
+
+    } // getRecordNumberArray
+
+    // Executes the search and returns a list of found photos (photo data objects)
+    // 1. Chack the search string. Call UtilSearch.checkSearchString 
+    // 2. Set the search string and the array of search words. Call of setSearchStringAndArray
+    // 3. Check that XML object is created
+    // 4. Loop for all concert seasons. Call of getNumberOfSeasonPrograms
+    executeNoInit(i_search_str)
+    {
+        var result_guest_numbers = this.getRecordNumberArray(i_search_str);
 
         var n_guest_images = result_guest_numbers.length;
 

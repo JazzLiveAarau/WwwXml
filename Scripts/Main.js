@@ -1,5 +1,5 @@
 // File: Main.js
-// Date: 2025-11-29
+// Date: 2026-12-23
 // Author: Gunnar Lidén
 
 // Inhalt
@@ -372,7 +372,7 @@ function getIdDivElementPrettyPrint()
 // /www/JazzScripts/. The directory name is defined in file MergeXml.php.
 function eventMergeFiles()
 {
-    var file_name = 'Xml_20251129.js';
+    var file_name = 'Xml_20261223.js';
 
     $.post
       ('PhpMerge/MergeXml.php',
@@ -388,7 +388,7 @@ function eventMergeFiles()
             }
             else
             {
-				alert("Execution of MergeControls.php failed");
+				alert("Execution of MergeXml.php failed");
             }          
         } // function
 

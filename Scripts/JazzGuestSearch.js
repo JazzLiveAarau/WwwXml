@@ -1,5 +1,5 @@
 // File: JazzGuestSearch.js
-// Date: 2026-12-26
+// Date: 2026-12-27
 // Author: Gunnar Lidén
 
 // File content
@@ -50,6 +50,12 @@ class JazzGuestSearch
 
         // Include <JazzGuestYear> in the search
         this.m_include_year = false; 
+
+        // Include <JazzGuestMonth> in the search
+        this.m_include_month = false; 
+
+        // Include <JazzGuestDay> in the search
+        this.m_include_day = false; 
 
     } // constructor
 
@@ -151,6 +157,33 @@ class JazzGuestSearch
         
     } // includeYear
 
+    // Set include <JazzGuestMonth> in the search
+    setIncludeMonth(i_include_month)
+    {
+        this.m_include_month = i_include_month;
+
+    } // setIncludeMonth
+
+    // Returns true if <JazzGuestMonth> shall be included in the search
+    includeMonth()
+    {
+        return this.m_include_month;
+        
+    } // includeMonth	
+
+    // Set include <JazzGuestDay> in the search
+    setIncludeDay(i_include_day)
+    {
+        this.m_include_day = i_include_day;
+
+    } // setIncludeDay
+
+    // Returns true if <JazzGuestDay> shall be included in the search
+    includeDay()
+    {
+        return this.m_include_day;
+        
+    } // includeDay	
     // Member functions
     // ================
 
@@ -297,6 +330,32 @@ class JazzGuestSearch
                     }
 
                 } // includeYear
+
+                if (this.includeMonth())
+                {
+                    var month_txt = this.m_jazz_guests_obj.getGuestMonth(record_number);
+
+                    if (UtilSearch.searchCriterionFulfilled(month_txt, this.m_search_words_array))
+                    {
+                        result_guest_numbers[n_records_found] = record_number;
+        
+                        n_records_found = n_records_found + 1;
+                    }
+
+                } // includeMonth	
+
+                if (this.includeDay())
+                {
+                    var day_txt = this.m_jazz_guests_obj.getGuestDay(record_number);
+
+                    if (UtilSearch.searchCriterionFulfilled(day_txt, this.m_search_words_array))
+                    {
+                        result_guest_numbers[n_records_found] = record_number;
+        
+                        n_records_found = n_records_found + 1;
+                    }
+
+                } // includeDay	
 
             } // b_publish
 

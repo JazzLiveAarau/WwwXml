@@ -27,6 +27,9 @@ class JazzGuestSearch
         // Search words array
         this.m_search_words_array = [];
 
+        // Search boolean array corresponding to the search words array
+        this.m_search_bool_array = [];
+
         // Flag telling if only published <JazzGuestPublish> shall be searched
         this.m_only_published = true;
 
@@ -56,6 +59,9 @@ class JazzGuestSearch
 
         // Include <JazzGuestDay> in the search
         this.m_include_day = false; 
+
+        // Include <JazzGuestEmail> in the search
+        this.m_include_email = false; 
 
     } // constructor
 
@@ -184,6 +190,35 @@ class JazzGuestSearch
         return this.m_include_day;
         
     } // includeDay	
+
+    // Set include <JazzGuestEmail> in the search
+    setIncludeEmail(i_include_email)
+    {
+        this.m_include_email = i_include_email;
+
+    } // setIncludeEmail
+
+    // Returns true if <JazzGuestEmail> shall be included in the search
+    includeEmail()
+    {
+        return this.m_include_email;
+        
+    } // includeEmail
+
+    // Set include <GuestRegNumber> in the search
+    setIncludeRegNumber(i_include_reg_number)
+    {
+        this.m_include_reg_number = i_include_reg_number;
+
+    } // setIncludeRegNumber
+
+    // Returns true if <GuestRegNumber> shall be included in the search
+    includeRegNumber()
+    {
+        return this.m_include_reg_number;
+        
+    } // includeRegNumber	
+
     // Member functions
     // ================
 
@@ -206,6 +241,156 @@ class JazzGuestSearch
         return this.getRecordNumberArray(i_search_str); 
         
     } // executeRegNumber
+
+    // Executes the search and returns an array of guest record numbers
+    // 1. Chack the search string. Call UtilSearch.checkSearchString 
+    // 2. Set the search string and the array of search words. Call of setSearchStringAndArray
+    // 3. Check that XML object is created
+    // 4. Loop for all guest records
+    getAndConditionRecordNumberArray(i_search_str)
+    {	
+		var result_guest_numbers = [];
+
+        if (!UtilSearch.checkSearchString(i_search_str))
+        {
+            return result_guest_numbers;
+        }
+
+        this.setSearchStringAndArray(i_search_str);
+
+        if (this.m_search_words_array.length == 0) // TODO Change function UtilSearch.getSearchWordArray, but may be used by many applications
+        {
+           this.m_search_words_array[0] = this.m_search_str;
+
+           alert("getAndConditionRecordNumberArray Error: Search words array was empty. Change UtilSearch.getSearchWordArray");
+        }
+
+        if (null == this.m_jazz_guests_obj)
+        {
+            alert("JazzGuestSearch.getAndConditionRecordNumberArray Jazz Guests XML object is null");
+
+            return result_guest_numbers;
+        }
+
+        var n_guest_records = this.m_jazz_guests_obj.getNumberOfGuestRecords();
+
+        var n_records_found = 0;
+
+        for (var record_number=1; record_number <= n_guest_records; record_number++)
+        {
+            this.initSearchBoolArray(this.m_search_words_array);
+
+            var b_publish =  this.m_jazz_guests_obj.getGuestPublishBool(record_number);
+
+            if (b_publish)
+            {
+                if (this.includeNames())
+                {
+                    var guest_names = this.m_jazz_guests_obj.getGuestNames(record_number);
+
+                    this.m_search_bool_array = UtilSearch.searchWordsCriterionFulfilled(guest_names, this.m_search_words_array, this.m_search_bool_array);
+
+                } // includeNames
+
+                if (this.includeMusicians())
+                {
+                    var musician_names = this.m_jazz_guests_obj.getGuestMusicians(record_number);
+
+                    this.m_search_bool_array = UtilSearch.searchWordsCriterionFulfilled(musician_names, this.m_search_words_array, this.m_search_bool_array);
+  
+                } // includeMusicians
+
+                if (this.includeBand())
+                {
+                    var band_name = this.m_jazz_guests_obj.getGuestBand(record_number);
+
+                    this.m_search_bool_array = UtilSearch.searchWordsCriterionFulfilled(band_name, this.m_search_words_array, this.m_search_bool_array);
+
+                } // includeBand
+
+                if (this.includeHeader())
+                {
+                    var header_txt = this.m_jazz_guests_obj.getGuestHeader(record_number);
+
+                    this.m_search_bool_array = UtilSearch.searchWordsCriterionFulfilled(header_txt, this.m_search_words_array, this.m_search_bool_array);
+
+                } // includeHeader
+
+                if (this.includeText())
+                {
+                    var text_txt = this.m_jazz_guests_obj.getGuestText(record_number);
+
+                    this.m_search_bool_array = UtilSearch.searchWordsCriterionFulfilled(text_txt, this.m_search_words_array, this.m_search_bool_array);
+
+                } // includeText
+
+                if (this.includeRemark())
+                {
+                    var remark_txt = this.m_jazz_guests_obj.getGuestRemark(record_number);
+
+                    this.m_search_bool_array = UtilSearch.searchWordsCriterionFulfilled(remark_txt, this.m_search_words_array, this.m_search_bool_array);
+
+                } // includeRemark
+
+                if (this.includeYear())
+                {
+                    var year_txt = this.m_jazz_guests_obj.getGuestYear(record_number);
+
+                    this.m_search_bool_array = UtilSearch.searchWordsCriterionFulfilled(year_txt, this.m_search_words_array, this.m_search_bool_array);
+
+                } // includeYear
+
+                if (this.includeMonth())
+                {
+                    var month_txt = this.m_jazz_guests_obj.getGuestMonth(record_number);
+
+                    this.m_search_bool_array = UtilSearch.searchWordsCriterionFulfilled(month_txt, this.m_search_words_array, this.m_search_bool_array);
+
+                } // includeMonth	
+
+                if (this.includeDay())
+                {
+                    var day_txt = this.m_jazz_guests_obj.getGuestDay(record_number);
+
+                    this.m_search_bool_array = UtilSearch.searchWordsCriterionFulfilled(day_txt, this.m_search_words_array, this.m_search_bool_array);
+
+                } // includeDay	
+
+                if (this.includeEmail())
+                {
+                    var email_txt = this.m_jazz_guests_obj.getGuestEmail(record_number);
+
+                    this.m_search_bool_array = UtilSearch.searchWordsCriterionFulfilled(email_txt, this.m_search_words_array, this.m_search_bool_array);
+
+
+                } // includeEmail	
+
+                if (this.includeRegNumber())
+                {
+                    var reg_number_txt = this.m_jazz_guests_obj.getGuestRegNumber(record_number);
+
+                    this.m_search_bool_array = UtilSearch.searchWordsCriterionFulfilled(reg_number_txt, this.m_search_words_array, this.m_search_bool_array);
+
+
+                } // includeRegNumber	
+
+            } // b_publish
+
+            if (UtilSearch.andConditionFullfilled(this.m_search_bool_array))
+            {
+                result_guest_numbers[n_records_found] = record_number;
+
+                n_records_found = n_records_found + 1;
+            }
+
+        } // guest_record
+
+        var n_result_guest_numbers = result_guest_numbers.length;
+		
+		return result_guest_numbers;
+
+    } // getAndConditionRecordNumberArray
+
 
     // Executes the search and returns an array of guest record numbers
     // 1. Chack the search string. Call UtilSearch.checkSearchString 
@@ -439,7 +624,8 @@ class JazzGuestSearch
     // Returns the search string
     getSearchString() { return this.m_search_str;} 
 
-    // Sets the search string and the array of search words
+    // Sets the search string and the array of search words, and initializes 
+    // the search boolean array
     setSearchStringAndArray(i_search_str) 
     { 
         this.m_search_str = i_search_str;
@@ -447,5 +633,18 @@ class JazzGuestSearch
         this.m_search_words_array = UtilSearch.getSearchWordArray(i_search_str);
 
     } // setSearchStringAndArray
+
+    // Initializes the search boolean array to all false values
+    initSearchBoolArray(i_search_word_array)
+    {
+        for (var index_word  = 0; index_word < i_search_word_array.length; index_word++)
+        {
+            this.m_search_bool_array[index_word] = false;
+        }
+        
+    } // initSearchBoolArray
+
+    // Returns the search boolean array
+    getSearchBoolArray() { return this.m_search_bool_array; }   
 
 } // JazzGuestSearch

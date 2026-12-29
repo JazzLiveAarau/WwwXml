@@ -63,6 +63,9 @@ class JazzGuestSearch
         // Include <JazzGuestEmail> in the search
         this.m_include_email = false; 
 
+        // Flag telling if debug data shall be written to the console
+        this.m_b_debug_to_console = false;
+
     } // constructor
 
     // Set include <JazzGuestBand> in the search
@@ -249,6 +252,10 @@ class JazzGuestSearch
     // 4. Loop for all guest records
     getAndConditionRecordNumberArray(i_search_str)
     {	
+        // this.writeDebugToConsole(); noDebugToConsole()
+
+        this.debugJazzGuestSearchToConsoleLog("get...Array: Search string = " + i_search_str);
+
 		var result_guest_numbers = [];
 
         if (!UtilSearch.checkSearchString(i_search_str))
@@ -287,6 +294,9 @@ class JazzGuestSearch
                 if (this.includeNames())
                 {
                     var guest_names = this.m_jazz_guests_obj.getGuestNames(record_number);
+
+                    this.debugJazzGuestSearchToConsoleLog("get...Array: Lengths " + 
+                        this.m_search_words_array.length +  ' ' + this.m_search_bool_array.length + ' ' + guest_names);
 
                     this.m_search_bool_array = UtilSearch.searchWordsCriterionFulfilled(guest_names, this.m_search_words_array, this.m_search_bool_array);
 
@@ -378,7 +388,9 @@ class JazzGuestSearch
 
             if (UtilSearch.andConditionFullfilled(this.m_search_bool_array))
             {
-                result_guest_numbers[n_records_found] = record_number;
+                var registration_number = this.m_jazz_guests_obj.getGuestRegNumber(record_number);
+
+                result_guest_numbers[n_records_found] = registration_number;
 
                 n_records_found = n_records_found + 1;
             }
@@ -632,19 +644,53 @@ class JazzGuestSearch
 
         this.m_search_words_array = UtilSearch.getSearchWordArray(i_search_str);
 
+        this.debugJazzGuestSearchToConsoleLog("setSearchStringAndArray  m_search_words_array length= " + this.m_search_words_array.length);
+
     } // setSearchStringAndArray
 
-    // Initializes the search boolean array to all false values
+    // Initializes (recreates) the search boolean array to all false values
     initSearchBoolArray(i_search_word_array)
     {
+        this.m_search_bool_array = [];
+
         for (var index_word  = 0; index_word < i_search_word_array.length; index_word++)
         {
             this.m_search_bool_array[index_word] = false;
         }
+
+        this.debugJazzGuestSearchToConsoleLog("initSearchBoolArray  m_search_bool_array length= " + this.m_search_bool_array.length);
         
     } // initSearchBoolArray
 
     // Returns the search boolean array
     getSearchBoolArray() { return this.m_search_bool_array; }   
+
+
+    // Displays the input string in the debugger Console
+    debugJazzGuestSearchToConsoleLog(i_text_str)
+    {
+        if (!this.m_b_debug_to_console)
+        {
+            return;
+        }
+
+        console.log(i_text_str);
+    
+    } // debugJazzGuestSearchToConsoleLog  
+
+     // Set flag telling that debug data shall NOT be written to the console
+     noDebugToConsole()
+     {
+        this.m_b_debug_to_console = false;  
+
+     } // noDebugToConsole
+
+     // Set flag telling that debug data shall  be written to the console
+     writeDebugToConsole()
+     {
+        this.m_b_debug_to_console = true;  
+              
+     } // writeDebugToConsole
+
 
 } // JazzGuestSearch

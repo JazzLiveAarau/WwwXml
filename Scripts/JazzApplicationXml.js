@@ -1,5 +1,5 @@
 // File: JazzApplicationXml.js
-// Date: 2023-10-14
+// Date: 2026-12-31
 // Author: Gunnar Lidén
 
 // File content
@@ -64,6 +64,13 @@ class JazzApplicationXml
         
     } // getMemberName
 
+    // Returns the member email for a given member number
+    getMemberEmail(i_member_number)
+    {
+        return this.getMemberNodeValue(this.m_tags.getMemberEmail(), i_member_number);
+        
+    } // getMemberEmail
+
     // TODO All other member data functions
 
     // Returns the member tasks
@@ -118,6 +125,28 @@ class JazzApplicationXml
     ///////////////////////////////////////////////////////////////////////////
     ///////////////////////// Start Member Utility Functions //////////////////
     ///////////////////////////////////////////////////////////////////////////
+
+    // Returns an array of active members with their names and emails
+    getActiveMemberNameEmailArray()
+    {
+        var active_members = [];
+
+        var n_members = this.getNumberOfMembers();
+
+        for (var member_number=1; member_number <= n_members; member_number++)
+        {
+            if (this.getMemberActiveFlagBool(member_number))
+            {
+                var member_name = this.getMemberName(member_number);
+                var member_email = this.getMemberEmail(member_number);
+
+                active_members.push({name: member_name, email: member_email});
+            }
+        }
+
+        return active_members;
+
+    } // getActiveMemberNameEmailArray
 
     // Returns true if the member is in the IT team. The member must be active
     // i_member_name: Member (first) name
@@ -673,7 +702,10 @@ class JazzApplicationTags
     ///// Start Member Tags ///////////////////////////////////////////////////
 
     getMember(){return this.m_tag_application_member;} 
+
     getMemberName(){return this.m_tag_application_member_name;} 
+
+    getMemberEmail(){return this.m_tag_application_member_email_address;} 
 
     getMemberTasks(){return this.m_tag_application_member_tasks;} 
 
